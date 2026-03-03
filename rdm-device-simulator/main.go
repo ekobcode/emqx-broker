@@ -31,6 +31,7 @@ func main() {
 	}
 
 	go dev.StartSimulation(mqttClient)
+	go dev.StartLocalCLI(mqttClient)
 
 	fmt.Printf("Device Simulator Running for %s (signature: %s)\n", cfg.DeviceID, dev.Signature)
 	select {}

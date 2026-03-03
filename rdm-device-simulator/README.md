@@ -167,6 +167,35 @@ Catatan:
 - Emergency power adalah one-time use selama proses simulator belum restart.
 - Durasi default mengikuti `EMERGENCY_MINUTES`.
 
+## Local CLI (Input Langsung dari Device)
+
+Jika menjalankan simulator secara interaktif (`go run .`), tersedia CLI lokal:
+
+```text
+device-cli>
+```
+
+Command:
+- `help`
+- `status`
+- `activate_offline <signature> <jwt>`
+- `activate_auto <jwt>`
+- `set_online`
+- `set_offline`
+- `enable`
+- `disable`
+- `emergency [minutes]`
+- `heartbeat`
+- `exit`
+
+Contoh offline activation tanpa kirim token via MQTT:
+
+```text
+device-cli> activate_offline 1a2b3c4d5e6f7788 <JWT_TOKEN>
+device-cli> status
+device-cli> emergency 5
+```
+
 ## Token Expiration Alerts
 
 Saat token mendekati expiry, simulator kirim alert:

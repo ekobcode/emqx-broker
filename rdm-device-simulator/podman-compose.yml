@@ -4,6 +4,8 @@ services:
   rdm-device-simulator-01:
     build: .
     container_name: rdm-device-simulator-01
+    stdin_open: true
+    tty: true
     environment:
       MQTT_BROKER: tcp://emqx-broker
       MQTT_PORT: 1883
@@ -22,6 +24,8 @@ services:
   rdm-device-simulator-02:
     build: .
     container_name: rdm-device-simulator-02
+    stdin_open: true
+    tty: true
     environment:
       MQTT_BROKER: tcp://emqx-broker
       MQTT_PORT: 1883
@@ -40,6 +44,8 @@ services:
   rdm-device-simulator-03:
     build: .
     container_name: rdm-device-simulator-03
+    stdin_open: true
+    tty: true
     environment:
       MQTT_BROKER: tcp://emqx-broker
       MQTT_PORT: 1883
