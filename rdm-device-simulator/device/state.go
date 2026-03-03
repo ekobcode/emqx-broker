@@ -29,6 +29,9 @@ func (d *Device) activateToken(tokenString string, signature string, requireSign
 
 	d.Token = token
 	d.State = StateON
+	if d.MaintenanceMode {
+		d.MaintenanceStartedAt = time.Now()
+	}
 	d.TokenExpiredNotified = false
 	d.PendingSafeDisable = false
 	d.LastWarningAt = time.Time{}
@@ -45,7 +48,7 @@ func (d *Device) AutoDisableCheck() (string, string) {
 	if d.Token == nil {
 		return "", ""
 	}
-	if !time.Now().After(d.Token.Expiration) {
+	if d.remainingDurationLocked() > 0 {
 		return "", ""
 	}
 

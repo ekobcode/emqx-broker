@@ -76,6 +76,20 @@ func (d *Device) StartLocalCLI(mqttClient *mqttpkg.Client) {
 			d.mu.Unlock()
 			fmt.Println("device set to offline")
 			d.publishAlert(mqttClient, "DEVICE_OFFLINE", "Device connection set to offline from local CLI")
+		case "maintenance_on":
+			changed, msg := d.SetMaintenanceMode(true)
+			fmt.Println(msg)
+			if changed {
+				d.publishAlert(mqttClient, "MAINTENANCE_MODE_ON", msg)
+				d.publishHeartbeat(mqttClient)
+			}
+		case "maintenance_off":
+			changed, msg := d.SetMaintenanceMode(false)
+			fmt.Println(msg)
+			if changed {
+				d.publishAlert(mqttClient, "MAINTENANCE_MODE_OFF", msg)
+				d.publishHeartbeat(mqttClient)
+			}
 		case "enable":
 			d.mu.Lock()
 			d.State = StateON
@@ -121,14 +135,15 @@ func (d *Device) printStatus() {
 
 	remainingHours := 0.0
 	if d.Token != nil {
-		remainingHours = time.Until(d.Token.Expiration).Hours()
+		remainingHours = d.remainingDurationLocked().Hours()
 	}
 
 	fmt.Printf(
-		"device_id=%s state=%s online=%t remaining_hours=%.2f emergency_used=%t lat=%.6f lon=%.6f speed_kph=%.2f\n",
+		"device_id=%s state=%s online=%t maintenance=%t remaining_hours=%.2f emergency_used=%t lat=%.6f lon=%.6f speed_kph=%.2f\n",
 		d.DeviceID,
 		d.State,
 		d.Online,
+		d.MaintenanceMode,
 		remainingHours,
 		d.EmergencyUsed,
 		d.Latitude,
@@ -145,6 +160,8 @@ func printCLIHelp() {
 	fmt.Println("  activate_auto <jwt>")
 	fmt.Println("  set_online")
 	fmt.Println("  set_offline")
+	fmt.Println("  maintenance_on")
+	fmt.Println("  maintenance_off")
 	fmt.Println("  enable")
 	fmt.Println("  disable")
 	fmt.Println("  emergency [minutes]")

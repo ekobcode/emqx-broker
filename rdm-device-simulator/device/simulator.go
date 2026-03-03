@@ -71,13 +71,14 @@ func (d *Device) publishHeartbeat(mqttClient *mqttpkg.Client) {
 
 	remaining := 0
 	if d.Token != nil {
-		remaining = int(time.Until(d.Token.Expiration).Hours())
+		remaining = int(d.remainingDurationLocked().Hours())
 	}
 
 	payload := map[string]interface{}{
 		"device_id":      d.DeviceID,
 		"state":          d.State,
 		"online":         d.Online,
+		"maintenance":    d.MaintenanceMode,
 		"lat":            d.Latitude,
 		"lon":            d.Longitude,
 		"speed_kph":      d.SpeedKPH,
@@ -116,7 +117,7 @@ func (d *Device) checkTokenAlerts(mqttClient *mqttpkg.Client) {
 		return
 	}
 
-	remaining := time.Until(d.Token.Expiration).Hours()
+	remaining := d.remainingDurationLocked().Hours()
 	if remaining <= 0 {
 		return
 	}
@@ -201,6 +202,20 @@ func (d *Device) handleCommand(rawPayload string, mqttClient *mqttpkg.Client) {
 		}
 		d.EmergencyPowerOn(duration)
 		d.publishAlert(mqttClient, "EMERGENCY_POWER_ON", "Emergency power activated")
+	case "MAINTENANCE_ON":
+		changed, msg := d.SetMaintenanceMode(true)
+		if changed {
+			d.publishAlert(mqttClient, "MAINTENANCE_MODE_ON", msg)
+		} else {
+			d.publishAlert(mqttClient, "MAINTENANCE_MODE_INFO", msg)
+		}
+	case "MAINTENANCE_OFF":
+		changed, msg := d.SetMaintenanceMode(false)
+		if changed {
+			d.publishAlert(mqttClient, "MAINTENANCE_MODE_OFF", msg)
+		} else {
+			d.publishAlert(mqttClient, "MAINTENANCE_MODE_INFO", msg)
+		}
 	default:
 		d.publishAlert(mqttClient, "UNKNOWN_COMMAND", cmd.Action)
 	}
