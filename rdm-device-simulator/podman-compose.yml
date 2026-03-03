@@ -1,0 +1,60 @@
+version: "3.9"
+
+services:
+  rdm-device-simulator-01:
+    build: .
+    container_name: rdm-device-simulator-01
+    environment:
+      MQTT_BROKER: tcp://emqx-broker
+      MQTT_PORT: 1883
+      CLIENT_ID: device-simulator-01
+      DEVICE_ID: device-simulator-01
+      DEVICE_IMEI: IMEI-000001
+      DEVICE_SIGNATURE: ""
+      EMERGENCY_MINUTES: 5
+      SYSTEM_SECRET: RDM_SUPER_SECRET_SYSTEM_CODE
+    restart: always
+    networks:
+      - local_network
+    ports:
+      - "8081:8080"
+
+  rdm-device-simulator-02:
+    build: .
+    container_name: rdm-device-simulator-02
+    environment:
+      MQTT_BROKER: tcp://emqx-broker
+      MQTT_PORT: 1883
+      CLIENT_ID: device-simulator-02
+      DEVICE_ID: device-simulator-02
+      DEVICE_IMEI: IMEI-000002
+      DEVICE_SIGNATURE: ""
+      EMERGENCY_MINUTES: 5
+      SYSTEM_SECRET: RDM_SUPER_SECRET_SYSTEM_CODE
+    restart: always
+    networks:
+      - local_network
+    ports:
+      - "8082:8080"
+
+  rdm-device-simulator-03:
+    build: .
+    container_name: rdm-device-simulator-03
+    environment:
+      MQTT_BROKER: tcp://emqx-broker
+      MQTT_PORT: 1883
+      CLIENT_ID: device-simulator-03
+      DEVICE_ID: device-simulator-03
+      DEVICE_IMEI: IMEI-000003
+      DEVICE_SIGNATURE: ""
+      EMERGENCY_MINUTES: 5
+      SYSTEM_SECRET: RDM_SUPER_SECRET_SYSTEM_CODE
+    restart: always
+    networks:
+      - local_network
+    ports:
+      - "8083:8080"
+
+networks:
+  local_network:
+    external: true

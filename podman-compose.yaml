@@ -1,0 +1,17 @@
+version: "3"
+
+services:
+  emqx:
+    image: docker.io/emqx/emqx:latest
+    container_name: emqx-broker
+    ports:
+      - "1883:1883"
+      - "8883:8883"
+      - "18083:18083"
+    restart: always
+    networks:
+      - local_network
+
+networks:
+  local_network:
+    external: true

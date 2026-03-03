@@ -1,0 +1,6 @@
+device-simulator-go
+device-simulator-go-*.zip
+iot-gateway
+
+# Ignore the .env file which may contain sensitive information
+.gocache
